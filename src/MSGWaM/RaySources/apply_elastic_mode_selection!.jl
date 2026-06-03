@@ -26,13 +26,13 @@ where ``k_{\\max}`` is the minimum between the namelist parameter `maximum_mode_
 S = \\left(k_{\\max} - 1\\right)^{- 1} \\sum\\limits_{k = 1}^{k_{\\max} - 1} \\exp \\left(- \\frac{\\left|E_{j_k} / E_{j_{k + 1}}\\right| - 1}{\\delta}\\right),
 ```
 
-is determined, where ``\\delta = 0.2`` defines one of three internal parameters. These two measures are combined in
+is determined, where ``\\delta`` is a namelist parameter. These two measures are combined in
 
 ```math
 C = w_N N + w_S S,
 ```
 
-where ``w_N = w_S = 0.5`` defines the other two internal parameters. Finally, the elastic mode count is calculated, following
+where ``w_N`` and ``w_S`` are namelist parameters. Finally, the elastic mode count is calculated, following
 
 ```math
 k_{\\star} = \\min \\left\\{k_{\\max}, \\max \\left[k_{\\min}, \\min \\left(k: F_k \\geq \\alpha\\right)\\right]\\right\\},
@@ -70,13 +70,11 @@ function apply_elastic_mode_selection!(
         maximum_mode_count,
         minimum_power_fraction,
         maximum_power_fraction,
+        elastic_mode_selection_delta,
+        elastic_mode_selection_participation_weight,
+        elastic_mode_selection_similarity_weight,
     ) = state.namelists.wkb
     (; sorted_wave_mode_indices) = state.wkb.elastic_mode_selection
-
-    # Define the internal parameters of the algorithm.
-    delta = 0.2
-    wn = 0.5
-    ws = 0.5
 
     # Get the indices of the sorted field.
     sortperm!(sorted_wave_mode_indices, field; lt = >=, by = abs)
@@ -101,12 +99,18 @@ function apply_elastic_mode_selection!(
     # Compute the neighbor similarity.
     s = 0
     @ivy for k in 1:(kmax - 1)
-        s += exp(-(abs(field[j[k]]) / abs(field[j[k + 1]]) - 1) / delta)
+        s += exp(
+            -(
+                abs(field[j[k]]) / abs(field[j[k + 1]]) - 1
+            ) / elastic_mode_selection_delta,
+        )
     end
     s /= kmax - 1
 
     # Compute the combined measure.
-    c = wn * n + ws * s
+    c =
+        elastic_mode_selection_participation_weight * n +
+        elastic_mode_selection_similarity_weight * s
 
     # Compute the target power fraction.
     alpha =

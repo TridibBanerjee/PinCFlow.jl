@@ -37,6 +37,9 @@ WKBNamelist(;
     maximum_mode_count::Integer = wave_modes,
     minimum_power_fraction::Real = 1.0E+0,
     maximum_power_fraction::Real = 1.0E+0,
+    elastic_mode_selection_delta::Real = 2.0E-1,
+    elastic_mode_selection_participation_weight::Real = 5.0E-1,
+    elastic_mode_selection_similarity_weight::Real = 5.0E-1,
 )::WKBNamelist
 ```
 
@@ -102,6 +105,12 @@ Construct a `WKBNamelist` instance with the given keyword arguments as propertie
 
   - `maximum_power_fraction::Float64`: Maximum power fraction retained by the elastic-mode-selection algorithm.
 
+  - `elastic_mode_selection_delta::Float64`: Scale parameter used in the neighbor-similarity term of the elastic-mode-selection algorithm.
+
+  - `elastic_mode_selection_participation_weight::Float64`: Weight of the effective-participation-ratio term in the elastic-mode-selection algorithm.
+
+  - `elastic_mode_selection_similarity_weight::Float64`: Weight of the neighbor-similarity term in the elastic-mode-selection algorithm.
+
 !!! danger "Experimental"
     The blocked-layer scheme is an experimental feature that hasn't been validated yet.
 """
@@ -138,6 +147,9 @@ struct WKBNamelist
     maximum_mode_count::Int
     minimum_power_fraction::Float64
     maximum_power_fraction::Float64
+    elastic_mode_selection_delta::Float64
+    elastic_mode_selection_participation_weight::Float64
+    elastic_mode_selection_similarity_weight::Float64
 end
 
 function WKBNamelist(;
@@ -171,6 +183,9 @@ function WKBNamelist(;
     maximum_mode_count::Integer = wave_modes,
     minimum_power_fraction::Real = 1.0E+0,
     maximum_power_fraction::Real = 1.0E+0,
+    elastic_mode_selection_delta::Real = 2.0E-1,
+    elastic_mode_selection_participation_weight::Real = 5.0E-1,
+    elastic_mode_selection_similarity_weight::Real = 5.0E-1,
 )::WKBNamelist
     return WKBNamelist(
         Int(nrx),
@@ -202,5 +217,8 @@ function WKBNamelist(;
         Int(maximum_mode_count),
         Float64(minimum_power_fraction),
         Float64(maximum_power_fraction),
+        Float64(elastic_mode_selection_delta),
+        Float64(elastic_mode_selection_participation_weight),
+        Float64(elastic_mode_selection_similarity_weight),
     )
 end
